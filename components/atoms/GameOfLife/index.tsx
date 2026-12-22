@@ -1,147 +1,157 @@
-import React, {useEffect, useState} from "react"
-import dynamic from "next/dynamic"
-import p5Types from "p5"
-import GameOfLifeProps from "./index.types"
+import {useEffect, useRef} from "react"
+import {patterns} from "@utilities/gameOfLife"
 
-const Index = ({size, pattern, speed = 10}: GameOfLifeProps) => {
-  const [Sketch, setSketch] = useState<any>(null)
+import type GameOfLifeProps from "./index.types"
 
+export default function GameOfLife({size, speed, reset, pattern, embedded, background, step}: GameOfLifeProps) {
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const repaint = useRef(() => {})
   useEffect(() => {
-    import("react-p5").then((mod) => {
-      setSketch(() => mod.default)
-    })
-  }, [])
-
-  if (!Sketch) return <></>
-
-  let columns: number
-  let rows: number
-  let board: number[][]
-  let next: number[][]
-  let paused = false
-
-  const setup = (p5: p5Types, canvasParentRef: Element) => {
-    p5.frameRate(speed)
-    p5.createCanvas(window.innerWidth, window.innerHeight).parent(canvasParentRef)
-    p5.noStroke() // Disable strokes for faster drawing
-    p5.rectMode(p5.CORNER)
-
-    // Debounced resize handler
-    let resizeTimeout: NodeJS.Timeout
-    const handleResize = () => {
-      clearTimeout(resizeTimeout)
-      resizeTimeout = setTimeout(() => {
-        p5.resizeCanvas(window.innerWidth, window.innerHeight)
-        // Recalculate columns and rows on resize
-        columns = p5.floor(p5.width / size)
-        rows = p5.floor(p5.height / size)
-        // Reinitialize the board on resize (if desired)
-        init(p5)
-      }, 100)
+    const el = canvas.current!
+    const ctx = el.getContext("2d")!
+    const field = el.parentElement!
+    const preset = patterns[pattern]
+    const width = embedded ? window.innerWidth : field.clientWidth
+    const height = embedded ? window.innerHeight : field.clientHeight
+    const columns = Math.max(Math.ceil(width / size), (preset?.size.x ?? 0) + 6)
+    const rows = Math.max(Math.ceil(height / size), (preset?.size.y ?? 0) + 6)
+    el.width = columns * size
+    el.height = rows * size
+    let cells = new Uint8Array(columns * rows)
+    let next = new Uint8Array(cells.length)
+    if (preset) {
+      const left = Math.floor((columns - preset.size.x) / 2),
+        top = Math.floor((rows - preset.size.y) / 2)
+      preset.cells.forEach((row, y) => row.forEach((x) => (cells[(y + top) * columns + x + left] = 1)))
+    } else if (pattern === -1) {
+      for (let i = 0; i < cells.length; i++) cells[i] = Number(Math.random() < 0.3)
     }
-    window.addEventListener("resize", handleResize)
+    const colors = getComputedStyle(document.documentElement)
+    const gradient = ctx.createLinearGradient(0, el.height, el.width, 0)
+    gradient.addColorStop(0, colors.getPropertyValue("--orange").trim())
+    gradient.addColorStop(0.56, colors.getPropertyValue("--violet-light").trim())
+    gradient.addColorStop(1, colors.getPropertyValue("--violet").trim())
 
-    columns = p5.floor(p5.width / size)
-    rows = p5.floor(p5.height / size)
+    // Repeat one tile instead of redrawing every empty cell on each frame.
+    const tile = document.createElement("canvas")
+    tile.width = tile.height = size
+    const grid = tile.getContext("2d")!
+    grid.fillStyle = "#1d1824"
+    grid.fillRect(0, 0, size - 1, size - 1)
+    const gridPattern = ctx.createPattern(tile, "repeat")!
 
-    // Initialize 2D arrays
-    board = new Array(columns)
-    next = new Array(columns)
-    for (let i = 0; i < columns; i++) {
-      board[i] = new Array(rows)
-      next[i] = new Array(rows)
-    }
-    init(p5)
-  }
-
-  const draw = (p5: p5Types) => {
-    p5.background(0)
-    if (!paused) generate()
-
-    // Only draw live cells to reduce drawing calls.
-    p5.fill(70)
-    for (let i = 0; i < columns; i++) {
-      for (let j = 0; j < rows; j++) {
-        if (board[i][j] === 1) {
-          p5.rect(i * size, j * size, size - 1, size - 1)
-        }
+    function paint() {
+      ctx.clearRect(0, 0, el.width, el.height)
+      const muted = el.dataset.background === "true"
+      if (!muted) {
+        ctx.fillStyle = gridPattern
+        ctx.fillRect(0, 0, el.width, el.height)
+      }
+      ctx.fillStyle = gradient
+      const gap = size > 8 ? 2 : 1
+      for (let i = 0; i < cells.length; i++) {
+        if (cells[i]) ctx.fillRect((i % columns) * size, Math.floor(i / columns) * size, size - gap, size - gap)
       }
     }
-  }
-
-  const keyPressed = (p5: p5Types) => {
-    if (p5.keyCode === 82) {
-      // R key to reinitialize
-      init(p5)
-    }
-    if (p5.keyCode === 80 || p5.keyCode === 32) {
-      // P or Space to toggle pause
-      paused = !paused
-    }
-  }
-
-  const mousePressed = (p5: p5Types) => {
-    if (board && p5.mouseX <= p5.width && p5.mouseY <= p5.height) {
-      const cellX = p5.floor(p5.mouseX / size)
-      const cellY = p5.floor(p5.mouseY / size)
-      if (board[cellX]) board[cellX][cellY] = (board[cellX][cellY] - 1) * -1
-    }
-  }
-
-  const init = (p5: p5Types) => {
-    const center = {i: columns / 2, j: rows / 2}
-    for (let i = 0; i < columns; i++) {
-      for (let j = 0; j < rows; j++) {
-        // Border cells set to 0
-        if (i === 0 || j === 0 || i === columns - 1 || j === rows - 1) {
-          board[i][j] = 0
+    function advance() {
+      for (let y = 0; y < rows; y++) {
+        const above = (y ? y - 1 : rows - 1) * columns,
+          below = ((y + 1) % rows) * columns
+        for (let x = 0; x < columns; x++) {
+          const left = x ? x - 1 : columns - 1,
+            right = (x + 1) % columns,
+            row = y * columns
+          const n =
+            cells[above + left] +
+            cells[above + x] +
+            cells[above + right] +
+            cells[row + left] +
+            cells[row + right] +
+            cells[below + left] +
+            cells[below + x] +
+            cells[below + right]
+          next[row + x] = Number(n === 3 || (n === 2 && cells[row + x] === 1))
         }
-        // If no pattern is provided, randomly initialize
-        else if (!pattern) {
-          board[i][j] = p5.floor(p5.random(2))
-        }
-        // Otherwise, initialize based on the provided pattern centered on the canvas
-        else {
-          board[i][j] = 0
-          const start = {
-            i: Math.floor(center.i - pattern[0].length / 2),
-            j: Math.floor(center.j - pattern.length / 2),
-          }
-          if (pattern[j - start.j] && pattern[j - start.j][i - start.i]) {
-            board[i][j] = pattern[j - start.j][i - start.i]
-          }
-        }
-        next[i][j] = 0
+      }
+      ;[cells, next] = [next, cells]
+      paint()
+    }
+    function fit() {
+      // Scale the existing generation, never re-seed on expand, resize or rotation.
+      const scaleToFit = el.dataset.background === "true" ? Math.max : Math.min
+      const scale = scaleToFit(field.clientWidth / el.width, field.clientHeight / el.height)
+      el.style.width = el.width * scale + "px"
+      el.style.height = el.height * scale + "px"
+    }
+    const resize = new ResizeObserver(fit)
+    resize.observe(field)
+    step.current = advance
+    repaint.current = () => {
+      fit()
+      paint()
+    }
+
+    function cellAt(event: MouseEvent) {
+      const rect = el.getBoundingClientRect()
+      const x = Math.floor(((event.clientX - rect.left) * columns) / rect.width)
+      const y = Math.floor(((event.clientY - rect.top) * rows) / rect.height)
+      return x < 0 || y < 0 || x >= columns || y >= rows ? -1 : y * columns + x
+    }
+    let previous = -1,
+      ink = 1
+    function draw(e: PointerEvent) {
+      const index = cellAt(e)
+      if (index < 0 || index === previous) return
+      if (previous < 0) ink = 1 - cells[index]
+      if (previous >= 0) {
+        const x = previous % columns,
+          y = Math.floor(previous / columns)
+        const dx = (index % columns) - x,
+          dy = Math.floor(index / columns) - y
+        const steps = Math.max(Math.abs(dx), Math.abs(dy))
+        for (let i = 1; i < steps; i++)
+          cells[Math.round(y + (dy * i) / steps) * columns + Math.round(x + (dx * i) / steps)] = ink
+      }
+      cells[index] = ink
+      previous = index
+      paint()
+    }
+    function start(e: PointerEvent) {
+      if (!e.isPrimary || e.button !== 0) return
+      previous = -1
+      el.setPointerCapture(e.pointerId)
+      draw(e)
+    }
+    function move(e: PointerEvent) {
+      if (el.hasPointerCapture(e.pointerId)) draw(e)
+    }
+    function tapBackground(e: MouseEvent) {
+      if (el.dataset.background !== "true" || e.defaultPrevented || window.getSelection()?.toString()) return
+      if (!(e.target instanceof HTMLElement) || !e.target.matches("main,main section,main div")) return
+      if (e.target.closest("a, button, summary, [role=slider], [contenteditable=true]")) return
+      const index = cellAt(e)
+      if (index >= 0) {
+        cells[index] ^= 1
+        paint()
       }
     }
-  }
-
-  const generate = () => {
-    // Update the board for Conway's Game of Life.
-    for (let x = 1; x < columns - 1; x++) {
-      for (let y = 1; y < rows - 1; y++) {
-        let neighbors = 0
-        for (let i = -1; i <= 1; i++) {
-          for (let j = -1; j <= 1; j++) {
-            neighbors += board[x + i][y + j]
-          }
-        }
-        neighbors -= board[x][y]
-
-        // Apply the rules of Life
-        if (board[x][y] === 1 && neighbors < 2) next[x][y] = 0
-        else if (board[x][y] === 1 && neighbors > 3) next[x][y] = 0
-        else if (board[x][y] === 0 && neighbors === 3) next[x][y] = 1
-        else next[x][y] = board[x][y]
-      }
+    el.addEventListener("pointerdown", start)
+    el.addEventListener("pointermove", move)
+    document.addEventListener("click", tapBackground)
+    return () => {
+      resize.disconnect()
+      el.removeEventListener("pointerdown", start)
+      el.removeEventListener("pointermove", move)
+      document.removeEventListener("click", tapBackground)
     }
-    // Swap boards by reassigning references.
-    let temp = board
-    board = next
-    next = temp
-  }
-
-  return <Sketch setup={setup} draw={draw} mousePressed={mousePressed} keyPressed={keyPressed} />
+  }, [embedded, pattern, reset, size, step])
+  useEffect(() => repaint.current(), [background, embedded, pattern, reset, size, step])
+  useEffect(() => {
+    if (!speed) return
+    const timer = setInterval(() => {
+      if (!document.hidden) step.current()
+    }, 1000 / speed)
+    return () => clearInterval(timer)
+  }, [speed, step])
+  return <canvas aria-label="Game of Life board" ref={canvas} data-background={background} />
 }
-
-export default Index

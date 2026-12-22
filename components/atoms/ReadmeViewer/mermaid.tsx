@@ -4,6 +4,7 @@ import mermaid from "mermaid"
 mermaid.initialize({
   startOnLoad: false,
   theme: "dark",
+  securityLevel: "strict",
 })
 
 type Props = {
@@ -24,7 +25,7 @@ export default function Mermaid({chart}: Props) {
           ref.current.innerHTML = svg
         }
       } catch (err) {
-        console.error("Mermaid error:", err)
+        if (ref.current) ref.current.textContent = chart
       }
     }
 

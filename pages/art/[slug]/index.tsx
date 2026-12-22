@@ -1,60 +1,46 @@
-import React from "react"
 import {ArtImage, categories} from "@utilities/artImages"
 import ArtGallery from "@molecules/ArtGallery"
 import Layout from "@organisms/Layout"
+import SEO from "@atoms/Seo"
 import Link from "next/link"
+import styles from "./index.module.scss"
 
-interface IndexProps {
-  error: boolean
-  images: ArtImage[]
+export default function Gallery({
+  title,
+  description,
+  images,
+  pathname,
+}: {
   title: string
-  description?: string
-}
-
-const Index = ({error, images, title, description}: IndexProps) => {
+  description: string
+  images: ArtImage[]
+  pathname: string
+}) {
   return (
-    <Layout noBackground noGameLink>
-      <Link href="/art" className="goBack">
-        &lt;
-      </Link>
-      <h1 className="artTitle">{title}</h1>
-      {description ? <p className="artDescription" dangerouslySetInnerHTML={{__html: description}} /> : <></>}
-      {!error ? <ArtGallery images={images} /> : <h2>Gallery not found</h2>}
+    <Layout>
+      <SEO
+        title={title + " | Michele Pulvirenti"}
+        description={description.replace(/<[^>]*>/g, " ")}
+        pathname={pathname}
+        image={images[0].img}
+      />
+      <div className={styles.gallery}>
+        <Link href="/art" className={styles.back} aria-label="Back to art categories">
+          &lt;
+        </Link>
+        <h1 className={styles.title}>{title}</h1>
+        {description && <p className={styles.description} dangerouslySetInnerHTML={{__html: description}} />}
+        <ArtGallery key={pathname} images={images} />
+      </div>
     </Layout>
   )
 }
-export default Index
-
-export async function getServerSideProps({params}: {params: {slug: string}}) {
-  const {slug} = params
-
-  const validSlugs = categories.map((cat) => cat.link.split("/").pop()).filter((cat) => cat !== undefined)
-
-  if (!validSlugs.includes(slug)) {
-    return {
-      props: {
-        error: true,
-        images: [],
-        title: "404",
-      },
-    }
-  }
-
-  const currentCategory = categories.find((cat) => cat.link.split("/").pop() === slug)!
-
-  const currentImages = currentCategory.images.sort((a, b) => {
-    if (a.date && b.date) {
-      return new Date(b.date).getTime() - new Date(a.date).getTime()
-    }
-    return 0
-  })
-
-  return {
-    props: {
-      error: false,
-      images: currentImages,
-      title: currentCategory.name,
-      description: currentCategory.description ?? "",
-    },
-  }
+export function getStaticPaths() {
+  return {paths: categories.map((cat) => cat.link), fallback: false}
+}
+export function getStaticProps({params: {slug}}: {params: {slug: string}}) {
+  const current = categories.find((cat) => cat.link === "/art/" + slug)
+  if (!current) return {notFound: true}
+  const images = [...current.images].sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""))
+  return {props: {title: current.name, description: current.description ?? "", images, pathname: current.link}}
 }

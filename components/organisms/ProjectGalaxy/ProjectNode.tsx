@@ -1,100 +1,88 @@
-import {Billboard, Text} from "@react-three/drei"
-import {useFrame} from "@react-three/fiber"
-import {useRouter} from "next/router"
-import React, {useMemo, useRef, useState} from "react"
-import {AdditiveBlending, Mesh, Vector3} from "three"
-
-const ProjectNode = ({
-  project,
-  position,
-  onSelect,
-}: {
-  project: any
-  position: [number, number, number]
-  onSelect: (pos: Vector3) => void
-}) => {
-  const router = useRouter()
-  const meshRef = useRef<Mesh>(null)
-  const ringRef = useRef<Mesh>(null)
-  const [hovered, setHovered] = useState(false)
-
-  const idHash = useMemo(() => {
-    return project.id.split("").reduce((acc: number, char: string) => acc + char.charCodeAt(0), 0)
-  }, [project.id])
-
-  // 1. Unified Animation Logic
-  useFrame((state) => {
-    if (!meshRef.current) return
-
-    meshRef.current.rotation.y += 0.003
-    meshRef.current.rotation.x += 0.001
-
-    const targetScale = hovered ? 1.25 : 1
-    meshRef.current.scale.lerp(new Vector3(targetScale, targetScale, targetScale), 0.1)
-
-    if (!ringRef.current) return
-
-    ringRef.current.scale.setScalar(1 + Math.sin(state.clock.elapsedTime * 4) * 0.05)
-  })
-
+import {Suspense, useEffect, useMemo} from "react"
+import {useTexture} from "@react-three/drei"
+import {CanvasTexture, LinearFilter, type Vector3} from "three"
+type Props = {
+  id: string
+  title: string
+  color: string
+  position: Vector3
+  selected: boolean
+  onSelect: () => void
+  hover: (title: string) => void
+}
+function PlanetIcon({id}: {id: string}) {
+  const texture = useTexture(`/galaxy-icons/${id}.png`)
+  return (
+    <sprite position={[0, 0, 0]} scale={[3.15, 3.15, 1]} renderOrder={10}>
+      <spriteMaterial map={texture} transparent depthTest={false} depthWrite={false} />
+    </sprite>
+  )
+}
+function PlanetLabel({title}: {title: string}) {
+  const texture = useMemo(() => {
+    const canvas = document.createElement("canvas")
+    canvas.width = 512
+    canvas.height = 160
+    const ctx = canvas.getContext("2d")!
+    ctx.clearRect(0, 0, 512, 160)
+    ctx.font = "600 64px Arial, sans-serif"
+    ctx.textAlign = "center"
+    ctx.textBaseline = "middle"
+    ctx.lineJoin = "round"
+    ctx.strokeStyle = "#090511"
+    ctx.lineWidth = 12
+    const words = title.split(" ")
+    const lines: string[] = []
+    for (const word of words) {
+      const last = lines.length - 1
+      if (last >= 0 && ctx.measureText(lines[last] + " " + word).width < 470) lines[last] += " " + word
+      else lines.push(word)
+    }
+    if (lines.length > 2) lines.splice(1, lines.length - 1, lines.slice(1).join(" "))
+    ctx.fillStyle = "#fff8ed"
+    lines.forEach((line, index) => {
+      const y = lines.length === 1 ? 80 : 48 + index * 64
+      ctx.strokeText(line, 256, y, 480)
+      ctx.fillText(line, 256, y, 480)
+    })
+    const result = new CanvasTexture(canvas)
+    result.minFilter = LinearFilter
+    return result
+  }, [title])
+  useEffect(() => () => texture.dispose(), [texture])
+  return (
+    <sprite position={[0, -4.6, 0]} scale={[13.5, 4.3, 1]} renderOrder={11}>
+      <spriteMaterial map={texture} transparent depthTest={false} depthWrite={false} />
+    </sprite>
+  )
+}
+export default function ProjectNode({id, title, color, position, selected, onSelect, hover}: Props) {
   return (
     <group position={position}>
       <mesh
-        ref={meshRef}
         onPointerOver={(e) => {
           e.stopPropagation()
-          setHovered(true)
+          hover(title)
         }}
-        onPointerOut={() => setHovered(false)}
-        onClick={() => {
-          onSelect(new Vector3(...position))
+        onPointerOut={() => hover("")}
+        onClick={(e) => {
+          e.stopPropagation()
+          onSelect()
         }}
       >
-        <sphereGeometry args={[1.2, 32, 32]} />
-
-        <meshPhysicalMaterial
-          color={hovered ? "#ff8a00" : "#7928ca"}
-          emissive={hovered ? "#ff8a00" : "#7928ca"}
-          emissiveIntensity={hovered ? 6 : 2}
-          roughness={0.15}
-          metalness={0.6}
-          clearcoat={1}
-          clearcoatRoughness={0.1}
-          toneMapped={false}
-        />
+        <sphereGeometry args={[2.6, 32, 24]} />
+        <meshStandardMaterial color={color} roughness={0.63} emissive={color} emissiveIntensity={0.12} />
       </mesh>
-
-      {hovered && <pointLight distance={10} intensity={5} color="#ff8a00" />}
-      {hovered && (
-        <group>
-          {/* Horizontal ring (ground) */}
-          <mesh ref={ringRef} rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.4, 0]}>
-            <ringGeometry args={[1.6, 2.2, 64]} />
-            <meshBasicMaterial
-              color="#ff8a00"
-              transparent
-              opacity={0.4}
-              blending={AdditiveBlending}
-              depthWrite={false}
-            />
-          </mesh>
-        </group>
+      <Suspense fallback={null}>
+        <PlanetIcon id={id} />
+      </Suspense>
+      <PlanetLabel title={title} />
+      {selected && (
+        <mesh rotation={[1.28, 0.2, -0.4]}>
+          <ringGeometry args={[3.5, 3.8, 64]} />
+          <meshBasicMaterial color="#ffac30" side={2} />
+        </mesh>
       )}
-
-      <Billboard follow lockX={false} lockY={false} lockZ={false}>
-        <Text
-          position={[0, 3.2, 0]}
-          fontSize={1.1}
-          color="white"
-          outlineColor="black"
-          outlineWidth={0.05}
-          anchorX="center"
-          fillOpacity={hovered ? 1 : 0.6}
-        >
-          {project.title}
-        </Text>
-      </Billboard>
     </group>
   )
 }
-export default ProjectNode

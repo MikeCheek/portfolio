@@ -36,9 +36,9 @@ async function generate() {
     const output = await extractor(content, {pooling: "mean", normalize: true})
     const embedding = Array.from(output.data)
 
-    // Save the original sanitized project data + the new embedding
+    // Keep descriptions and links in the catalog only
     results.push({
-      ...project,
+      id: project.id,
       embedding: embedding, // 384-dimension vector
     })
   }

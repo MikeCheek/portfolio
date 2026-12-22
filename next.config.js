@@ -3,7 +3,10 @@ const withPlugins = require("next-compose-plugins")
 const withVideos = require("next-videos")
 
 const nextConfig = {
-  reactStrictMode: process.env.NODE_ENV === "development" ? false : false,
+  devIndicators: false,
+  async redirects() {
+    return [{source: "/project/ragdocumentsai", destination: "/project/rag-webapp", permanent: true}]
+  },
   webpack(config) {
     config.module.rules.push({
       test: /\.svg$/i,

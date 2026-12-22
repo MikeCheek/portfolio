@@ -2,7 +2,7 @@ const url = "https://michelepulvirenti.vercel.app"
 export default {
   title: "Michele Pulvirenti Portfolio",
   description:
-    "Hi, I'm a developer and I'm currently working on the web. I love building cool apps with amazing animations and always strive to improve my skills.",
+    "Michele Pulvirenti, AI engineer in Turin. Explore my work in edge computer vision, local language models, AI agents and 3D point cloud segmentation.",
   url: url,
   keywords: ["michele", "pulvirenti", "portfolio", "mikecheek", "developer", "web"],
   author: {

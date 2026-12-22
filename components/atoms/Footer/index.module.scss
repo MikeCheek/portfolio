@@ -1,64 +1,47 @@
-.footerWrap {
-  align-items: center;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  width: 100%;
-}
-
 .footer {
-  align-items: center;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-evenly;
-  margin-bottom: 100px;
-  margin-top: 50px;
-  width: 100%;
-  @media screen and (min-width: 768px) {
-    flex-direction: row;
-  }
+  border-top: 1px solid var(--line);
+  padding: clamp(48px, 6vw, 88px) 0 24px;
+  background: #09080c;
 }
-
-.icons {
-  align-items: center;
-  display: flex;
-  justify-content: space-evenly;
-  width: 70%;
-  @media screen and (min-width: 768px) {
-    width: 40%;
-  }
-  .iconWrap {
-    align-items: center;
-    display: flex;
-    height: 100px;
-    justify-content: center;
-    transition: all 0.3s ease;
-    width: 100px;
-    .icon {
-      transition: fill 100ms;
-      &:hover {
-        fill: var(--orange);
-      }
-    }
-  }
+.footer h2 {
+  font-size: clamp(38px, 5vw, 68px);
+  letter-spacing: -0.05em;
+  margin-bottom: 20px;
 }
-
-.contacts {
-  margin-bottom: 50px;
-  @media screen and (min-width: 768px) {
-    margin-bottom: 0;
-  }
+.footer h2 span,
+.mail,
+.footer a:hover {
+  color: var(--accent);
 }
-
-.links {
-  align-items: center;
-  align-items: center;
+.links,
+.bottom,
+.row,
+.footer a {
   display: flex;
-  flex-direction: row;
+  align-items: center;
+  gap: 6px;
   flex-wrap: wrap;
-  gap: 10px;
-  justify-content: center;
-  @media screen and (min-width: 768px) {
-    gap: 20px;
-  }
+}
+.links,
+.bottom {
+  justify-content: space-between;
+  gap: 24px;
+}
+.mail {
+  font-size: clamp(16px, 2.4vw, 25px);
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+.mail:hover {
+  text-decoration: underline;
+}
+.row {
+  gap: 22px;
+}
+.bottom {
+  margin-top: 60px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
 }

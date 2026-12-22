@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from "react"
+import React, {useCallback, useEffect, useState} from "react"
 import Image from "next/image"
 import styles from "./index.module.scss"
 import ArtCard from "../../atoms/ArtCard"
@@ -9,16 +9,21 @@ const Gallery = ({images}: {images: ArtImage[]}) => {
   const [imgPop, setImgPop] = useState<boolean>(false)
   const [touchStartX, setTouchStartX] = useState<number | null>(null)
 
-  const swipeImg = (moveType: string) => {
-    if (moveType === "prv") {
-      setSelectedImg(selectedImg === 0 ? images.length - 1 : selectedImg - 1)
-    }
-    if (moveType === "nxt") {
-      setSelectedImg(selectedImg === images.length - 1 ? 0 : selectedImg + 1)
-    }
-  }
+  const swipeImg = useCallback(
+    (moveType: "prv" | "nxt") => {
+      if (moveType === "prv") {
+        setSelectedImg((index) => (index === 0 ? images.length - 1 : index - 1))
+      }
+      if (moveType === "nxt") {
+        setSelectedImg((index) => (index === images.length - 1 ? 0 : index + 1))
+      }
+    },
+    [images.length]
+  )
 
   useEffect(() => {
+    if (!imgPop) return
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "ArrowLeft") {
         swipeImg("prv")
@@ -34,35 +39,23 @@ const Gallery = ({images}: {images: ArtImage[]}) => {
       setTouchStartX(touch.clientX)
     }
 
-    const handleTouchMove = (e: TouchEvent) => {
-      if (!touchStartX) return
-      const touch = e.touches[0]
-      const touchEndX = touch.clientX
-      const diffX = touchStartX - touchEndX
-
-      if (diffX > 50) {
-        swipeImg("nxt")
-      } else if (diffX < -50) {
-        swipeImg("prv")
-      }
-    }
-
-    const handleTouchEnd = () => {
+    const handleTouchEnd = (e: TouchEvent) => {
+      if (touchStartX === null) return
+      const diffX = touchStartX - e.changedTouches[0].clientX
+      if (Math.abs(diffX) > 50) swipeImg(diffX > 0 ? "nxt" : "prv")
       setTouchStartX(null)
     }
 
     window.addEventListener("keydown", handleKeyDown)
     window.addEventListener("touchstart", handleTouchStart)
-    window.addEventListener("touchmove", handleTouchMove)
     window.addEventListener("touchend", handleTouchEnd)
 
     return () => {
       window.removeEventListener("keydown", handleKeyDown)
       window.removeEventListener("touchstart", handleTouchStart)
-      window.removeEventListener("touchmove", handleTouchMove)
       window.removeEventListener("touchend", handleTouchEnd)
     }
-  }, [selectedImg, touchStartX])
+  }, [imgPop, swipeImg, touchStartX])
 
   const handlePopupImageClick = (e: React.MouseEvent<HTMLImageElement, MouseEvent>) => {
     const target = e.target as HTMLElement

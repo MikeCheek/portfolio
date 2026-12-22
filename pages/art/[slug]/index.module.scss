@@ -1,0 +1,46 @@
+.gallery {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1%;
+  letter-spacing: 1px;
+}
+
+.title {
+  color: var(--orange);
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: lighter;
+  line-height: 3rem;
+  letter-spacing: inherit;
+  margin-bottom: 2rem;
+  padding-inline: 3rem;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.description {
+  font-size: 1.5rem;
+  font-weight: lighter;
+  margin: 4rem 0;
+  max-width: 800px;
+  padding: 0 2rem;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.back {
+  color: var(--pink);
+  font-size: 2.5rem;
+  line-height: 1;
+  position: absolute;
+  left: 2.5rem;
+  top: 2.5rem;
+}
+
+@media (max-width: 767px) {
+  .back {
+    left: 1rem;
+    top: 0.6rem;
+  }
+}

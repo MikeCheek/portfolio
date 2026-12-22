@@ -1,18 +1,17 @@
 import * as React from "react"
 import styles from "./index.module.scss"
-import GlassCard from "@atoms/GlassCard"
 
 export default function MyPath(): React.JSX.Element {
   const events = [
     {
-      title: "AI Engineer @ Reply - Concept Engineering",
-      date: "2026 - Present",
+      title: "AI Engineer, Reply – Concept Engineering",
+      date: "2026 – Present",
       description: "Turin, Italy",
     },
     {
-      title: "Master's Degree in Turin",
-      date: "2023 - 2025",
-      description: "Master in Artificial Intelligence and Data Analytics at Politecnico di Torino",
+      title: "MSc in Artificial Intelligence and Data Analytics",
+      date: "2023 – 2025",
+      description: "Politecnico di Torino · Turin, Italy",
       thesis: {
         title: "Leveraging AI for the Analysis of Historical Monuments and the Processing of Cultural Heritage Data.",
         url: "https://webthesis.biblio.polito.it/37726/",
@@ -23,24 +22,24 @@ export default function MyPath(): React.JSX.Element {
       },
       subEvents: [
         {
-          title: "Machine Learning Engineer Intern @ A-BIME",
+          title: "Machine Learning Engineer Intern, A-BIME",
           date: "2025 (6 months)",
           description: "Paris, France",
         },
         {
-          title: "Erasmus in Data & AI @ ESILV",
-          date: "2024 - 2025",
+          title: "Erasmus in Data & AI, ESILV",
+          date: "2024 – 2025",
           description: "Paris, France",
         },
       ],
     },
     {
-      title: "Bachelor's Degree in Turin",
-      date: "2019 - 2023",
-      description: "Bachelor in Computer Engineering at Politecnico di Torino",
+      title: "BSc in Computer Engineering",
+      date: "2019 – 2023",
+      description: "Politecnico di Torino · Turin, Italy",
       subEvents: [
         {
-          title: "Backend Development @ VLC2",
+          title: "Backend Development, VLC2",
           date: "2022 (3 months)",
           description: "Turin, Italy",
         },
@@ -57,7 +56,7 @@ export default function MyPath(): React.JSX.Element {
         {events.map((ev, idx) => (
           <li key={idx} className={styles.item}>
             <span className={styles.marker} aria-hidden="true" />
-            <GlassCard className={styles.card}>
+            <div className={styles.card}>
               <header className={styles.cardHeader}>
                 <h3 className={styles.title}>{ev.title}</h3>
                 <time className={styles.date}>{ev.date}</time>
@@ -66,7 +65,7 @@ export default function MyPath(): React.JSX.Element {
               {/* Render Thesis if it exists */}
               {ev.thesis && (
                 <div className={styles.thesis}>
-                  <strong>Thesis:</strong>{" "}
+                  <strong>Master’s thesis</strong>{" "}
                   <a href={ev.thesis.url} target="_blank" rel="noopener noreferrer" className={"link"}>
                     {ev.thesis.title}
                   </a>
@@ -75,7 +74,7 @@ export default function MyPath(): React.JSX.Element {
               {/* Render Article if it exists */}
               {ev.article && (
                 <div className={styles.thesis}>
-                  <strong>Article:</strong>{" "}
+                  <strong>Paper (PDF)</strong>{" "}
                   <a href={ev.article.url} target="_blank" rel="noopener noreferrer" className={"link"}>
                     {ev.article.title}
                   </a>
@@ -95,7 +94,7 @@ export default function MyPath(): React.JSX.Element {
                   ))}
                 </div>
               )}
-            </GlassCard>
+            </div>
           </li>
         ))}
       </ol>

@@ -1,45 +1,36 @@
-import dynamic from "next/dynamic"
-import projectsData from "../utilities/projects-with-embeddings.json"
-import {ProjectWithEmbedding} from "@utilities/info.types"
+import Layout from "@organisms/Layout"
+import SEO from "@atoms/Seo"
+import ProjectGalaxy, {type Destination} from "@organisms/ProjectGalaxy"
+import vectors from "@utilities/projects-with-embeddings.json"
+import work from "@utilities/projects.json"
 
-// Important: Disable SSR for Three.js
-const ProjectGalaxy = dynamic(() => import("../components/organisms/ProjectGalaxy"), {
-  ssr: false,
-  loading: () => (
-    <div
-      style={{
-        width: "100%",
-        height: "600px",
-        background: "#000",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
-      <p style={{color: "#7928ca", animation: "pulse 2s infinite"}}>Initializing Neural Galaxy...</p>
-    </div>
-  ),
-})
+export function getStaticProps() {
+  // Find neighbors using the whole normalized MiniLM vector. Only ship the IDs.
+  const projects = work.map(({id, title, summary}) => {
+    const current = vectors.find((p) => p.id === id)!
+    const related = vectors
+      .filter((p) => p.id !== id)
+      .map((p) => ({
+        id: p.id,
+        score: p.embedding.reduce((sum, n, i) => sum + n * current.embedding[i], 0),
+      }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 3)
+      .map((p) => p.id)
+    return {id, title, summary, related}
+  })
+  return {props: {projects}}
+}
 
-export default function GalaxyPage() {
-  const nodes = projectsData.map((p) => ({
-    ...p,
-    // Increase the multiplier to spread them out!
-    pos: [
-      p.embedding[0] * 500, // Amplifying X
-      p.embedding[1] * 500, // Amplifying Y
-      p.embedding[2] * 500, // Amplifying Z
-    ] as [number, number, number],
-  })) as ProjectWithEmbedding[]
-
+export default function GalaxyPage({projects}: {projects: Destination[]}) {
   return (
-    <main style={{padding: "2rem"}}>
-      <h1 className="glowTitle">Project Universe</h1>
-      <p style={{opacity: 0.6, marginBottom: "2rem"}}>
-        A semantic map of my work. Click a node to explore the project.
-      </p>
-
-      <ProjectGalaxy projects={nodes} />
-    </main>
+    <Layout>
+      <SEO
+        title="Project Galaxy | Michele Pulvirenti"
+        pathname="/projectgalaxy"
+        description="Explore related projects on a star map or pilot a ship through the 3D galaxy."
+      />
+      <ProjectGalaxy projects={projects} />
+    </Layout>
   )
 }

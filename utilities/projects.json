@@ -1,63 +1,107 @@
 [
   {
-    "id": "ragdocumentsai",
-    "title": "RAGDocumentsAI - Self-hosted Document Q&A Assistant",
-    "description": "A Next.js-powered RAG and Agent web app: upload PDFs, DOCX, TXT, MD, or CSV files and ask questions about them in a chat interface, with every answer grounded by exact, clickable inline citations and cleanly rendered LaTeX and tables.     Documents are parsed, chunked, and embedded locally before being stored in Postgres via pgvector. The system dynamically switches per message between a highly optimized RAG pipeline and an autonomous Agent mode (via Vercel AI SDK) that iteratively calls tools like web search, calculators, and persistent cross-chat memory before answering.  Features multiple persisted, pinnable chats with automatic context compaction, semantic document clustering, 3D UMAP embedding-space visualization ('The Constellation'), and a comprehensive dashboard ('The Ledger') tracking API consumption, passage usage, and granular millisecond-level execution timings for every pipeline stage.",
-    "technologies": ["Next.js", "TypeScript", "PostgreSQL", "Drizzle ORM", "Tailwind CSS", "pgvector"],
+    "id": "customos-esp32-s3-amoled",
+    "title": "AmoledWatch OS",
+    "summary": "A smartwatch OS for the ESP32-S3 with a Flutter companion app that runs AI models on Android.",
+    "description": "I built the interface for a round 466 × 466 AMOLED display, drawing watch faces, menus and touch controls directly with Arduino_GFX. The watch handles notifications, navigation, music controls and voice recording.<br/><br/>For voice memos, the watch sends audio to the phone over Bluetooth or Wi-Fi. Whisper transcribes it, then Gemma or Qwen can summarize the recording and extract tasks. The audio and text stay on the devices.<br/><br/>The companion app also installs signed firmware updates. If a new build fails to start, the watch can roll back to the previous version.",
+    "technologies": ["C++", "Arduino", "Flutter", "Dart", "ESP-IDF", "Arduino_GFX"],
+    "tools": ["ESP32-S3", "PlatformIO", "Bluetooth", "Whisper", "Gemma", "Qwen", "FastVLM", "Android"],
+    "github": "https://github.com/MikeCheek/CustomOS-ESP32-S3-Amoled",
+    "href": "https://mikecheek.github.io/CustomOS-ESP32-S3-Amoled/",
+    "hrefText": "Visit AmoledWatch OS",
+    "category": ["LOW", "AI", "LLM", "MLCV"]
+  },
+  {
+    "id": "calisthenics-quest",
+    "title": "BarQuests",
+    "summary": "A calisthenics app that adapts each workout to your skills, equipment and time.",
+    "description": "A solid pull-up tells you little about how long you can hold a handstand. I built BarQuests to track 50 calisthenics skills individually, from the first pull-up to the front lever.<br/><br/>A short assessment sets a starting point for each area. The app builds a session around the time and equipment available, with animated demonstrations, timers and easier or harder variations between sets.<br/><br/>An AI coach uses recent sessions and skill progress to answer training questions. The app works in English and Italian, and you can try a session without an account.",
+    "technologies": ["Next.js", "TypeScript", "React", "Firebase", "Tailwind CSS"],
+    "tools": ["OpenRouter", "Firestore", "Progressive Web App", "AI coaching"],
+    "github": "https://github.com/MikeCheek/calisthenics-quest",
+    "href": "https://barquests.vercel.app/",
+    "hrefText": "Visit BarQuests",
+    "category": ["WEB", "AI", "LLM"]
+  },
+  {
+    "id": "local-ai-lab",
+    "title": "Local AI Lab",
+    "summary": "Chat, vision and image generation on a laptop with just 6 GB of VRAM.",
+    "description": "I built a single interface for running language and image models on an RTX 4050 laptop. The challenge was fitting two very different workloads into 6 GB of video memory.<br/><br/>The lab starts llama.cpp on demand and frees the GPU when the model goes idle. A separate vision server runs on the CPU, so Reading Room can extract information from images while a language model uses the GPU.<br/><br/>I measured the trade-off between startup time and generation speed. Moving the Llama 3.1 8B weights from a Windows mount into a Docker volume cut startup from about 190 to 105 seconds on this machine. Memory mapping loaded the model faster still, but output fell from 7 to 3 tokens per second with partial CPU offload. I kept it off.",
+    "technologies": ["TypeScript", "React", "llama.cpp", "stable-diffusion.cpp", "Express", "Docker"],
+    "tools": ["Local inference", "OpenAI-compatible API", "CUDA", "Image generation", "Computer vision"],
+    "category": ["AI", "LLM", "WEB"]
+  },
+  {
+    "id": "rag-webapp",
+    "title": "Reading Room",
+    "description": "I wanted to check an answer against my own documents without hunting through a PDF. Reading Room opens each citation at the source passage and flags claims that the cited text may not support.<br/><br/>The retrieval pipeline combines keyword and vector search, reranks the results and retries with a reworded query if the evidence is thin. Agent mode adds tools such as web search and a calculator. OCR and embeddings run locally, and the app can use Local AI Lab for both language and vision.<br/><br/>I tested retrieval with 40 questions generated from a library of 32 documents. The full search pipeline ranked the correct document first for 70% of questions and in the top five for 88%.",
+    "technologies": ["Next.js", "TypeScript", "pgvector", "PostgreSQL", "Drizzle ORM", "Tailwind CSS"],
     "github": "https://github.com/MikeCheek/rag-documents-ai",
-    "tools": [
-      "Large Language Models",
-      "Retrieval-Augmented Generation",
-      "Vector Search",
-      "Natural Language Processing",
-      "API Integration"
-    ],
-    "category": ["AI"]
+    "tools": ["RAG", "AI agents", "Hybrid search", "OCR", "MCP"],
+    "category": ["AI", "LLM", "MLNLP", "WEB"],
+    "summary": "A self-hosted research assistant that links each answer to the passages behind it."
+  },
+  {
+    "id": "segmentationpointcloud",
+    "title": "Heritage Point Clouds",
+    "description": "During my internship at A-BIME in Paris, I built a desktop tool for labelling 3D scans of historic monuments. It became the subject of my master’s thesis at Politecnico di Torino.<br/><br/>I implemented two workflows. A classifier learns from a small region that a user has labelled and propagates those labels across the scan. A neural network trained on previously annotated buildings can also segment an entirely new point cloud.",
+    "technologies": ["Python", "PyTorch", "scikit-learn", "PyQt6"],
+    "tools": ["Computer Vision", "Point Cloud Segmentation", "PointNet++", "DGCNN"],
+    "category": "MLCV",
+    "href": "https://webthesis.biblio.polito.it/37726/",
+    "hrefText": "Thesis Document",
+    "summary": "Segmenting 3D scans of historic buildings for architectural analysis."
   },
   {
     "id": "jobhunter",
-    "title": "Job Hunter - AI Job Search & Application Assistant",
-    "description": "A self-hosted job search and application assistant: search LinkedIn and Indeed, or just describe the role you want in plain English, and it's parsed into a structured search automatically.<br/><br/>    Full job descriptions are fetched and scored against your profile with AI (skill match, gaps, salary/seniority extraction, automatic translation for non-English postings), and tailored CVs and cover letters are generated as real compiled LaTeX PDFs, not HTML-to-PDF approximations.<br/><br/>    Search and analysis run as genuine background tasks on the server rather than in the browser tab: they survive navigation, are cancellable mid-run, and automatically recover from a server restart instead of getting stuck in limbo.<br/><br/>    Profile data can be built manually, imported from an existing CV (with OCR for scanned PDFs), or synced from GitHub, Kaggle, and LinkedIn, always through a review step before anything is saved, with automatic duplicate detection across sources.<br/><br/>    Runs with either OpenRouter (cloud) or a fully local Ollama model, selectable per deployment, all data kept in your own PostgreSQL database.",
+    "title": "Job Hunter",
+    "description": "I built a self-hosted tool to search LinkedIn and Indeed, compare job requirements with a candidate’s profile and highlight missing skills. It generates CVs and cover letters as LaTeX PDFs.<br/><br/>Search and analysis run as background jobs that survive navigation and recover after server restarts. The app can use either OpenRouter or a local Ollama model.",
     "github": "https://github.com/MikeCheek/job-hunter",
     "technologies": ["Next.js", "TypeScript", "PostgreSQL", "Prisma", "Tailwind CSS", "Docker", "LaTeX"],
     "tools": ["Large Language Models", "Background Job Processing", "OCR", "Web Scraping", "API Integration"],
-    "category": ["AI"]
+    "category": ["AI"],
+    "summary": "A job search assistant that scores listings against a CV and prepares tailored applications."
   },
   {
     "id": "edgecraftai",
-    "title": "EdgeCraft AI - Local TinyML Studio",
-    "description": "A self-hosted, private alternative to Edge Impulse: collect data, train TinyML models, optimize them for microcontrollers, and export ready-to-flash Arduino/C++ projects, all on your own machine.<br/><br/>    An LLM is built into the actual workflow rather than bolted on the side: it suggests training configs based on your dataset and target board, diagnoses training results, and gives board-specific deployment advice grounded in your actual optimization results.<br/><br/>    Covers the full pipeline: dataset collection with ZIP import and class/split management, TensorFlow training with live metrics and transfer learning, INT8/Float16/Dynamic Range quantization plus pruning and weight clustering with real accuracy/latency/size comparisons, and full Arduino project export for ESP32-S3 and ESP32-CAM with optional camera and SPI display support.",
+    "title": "EdgeCraft AI",
+    "description": "EdgeCraft turns a dataset into a ready-to-flash Arduino project. It handles data splits, TensorFlow training, transfer learning and export for ESP32-S3 and ESP32-CAM boards.<br/><br/>I added comparisons of accuracy, latency and model size after pruning, clustering and quantization. An assistant uses those measurements to suggest deployment settings for the target board.",
     "github": "https://github.com/MikeCheek/edgecraft-ai",
     "technologies": ["Python", "FastAPI", "TensorFlow", "React", "TypeScript", "Tailwind CSS", "Docker"],
     "tools": ["TinyML", "Embedded AI", "Model Optimization", "Quantization", "Large Language Models", "WebSockets"],
-    "category": ["LOW", "MLCV", "AI"]
+    "category": ["LOW", "MLCV", "AI"],
+    "summary": "A TinyML studio for training, optimizing and deploying models to ESP32 boards."
   },
   {
     "id": "peopletracker",
-    "title": "People Tracker with Identification",
+    "title": "People Tracker",
     "description": "A real-time people tracking system using face recognition powered by InsightFace and DeepFace.<br/><br/>    The system captures video from a webcam, detects faces, extracts facial features, and matches them against a database of known individuals using FAISS for fast similarity search.<br/><br/>    Includes a Streamlit-based interface for managing the database of known faces, with features to view, add, remove, and merge duplicate identities. The system also provides emotion analysis and face smoothing for enhanced insights.",
     "technologies": ["Python", "OpenCV", "Streamlit", "FAISS", "InsightFace", "DeepFace"],
     "tools": ["Computer Vision", "Face Recognition", "Real-time Processing"],
     "category": "MLCV",
-    "github": "https://github.com/MikeCheek/people-tracking"
+    "github": "https://github.com/MikeCheek/people-tracking",
+    "summary": "Real-time face matching with a dashboard for reviewing and merging identities."
   },
   {
     "id": "plantguardian",
-    "title": "Plant Guardian (in progress)",
+    "title": "Plant Guardian",
     "description": "A mobile application for monitoring and taking care of indoor plants.<br/><br/>    The application combines the use of Computer Vision techniques to identify plant species and an AI Agent with LLM model to provide personalized care advice based on user input and environmental data.",
     "technologies": ["Flutter", "Dart", "Python", "OpenCV"],
     "tools": ["Computer Vision", "AI Agents", "Large Language Models"],
     "category": ["MLCV", "LLM", "AI"],
-    "github": "https://github.com/MikeCheek/plant_guardian"
+    "github": "https://github.com/MikeCheek/plant_guardian",
+    "summary": "A mobile prototype that identifies indoor plants and suggests care routines."
   },
   {
     "id": "termuxcmdhub",
     "title": "Termux Command Hub",
-    "description": "A fullstack web application designed to manage better Termux active processes and commands.<br/><br/>    Termux is a terminal emulator for Android that allows users to run a Linux environment on their mobile devices. This makes possibleto make an old smartphone a home server but managing processes remotely can be challenging.<br/><br/>    The application allows users to start, stop, and monitor termux commands remotely through a user-friendly web interface.<br/><br/>    Since Docker is not natively supported on Android, PM2 is used as a process manager to keep commands running in the background and restart them if they crash.",
-    "technologies": ["Nest JS", "Vite JS", "PM2", "TypeScript", "TailwindCSS"],
+    "description": "I built a web interface to start, stop and monitor Termux commands remotely. PM2 keeps processes running in the background and restarts them after a crash. WebSockets stream updates to the dashboard.",
+    "technologies": ["NestJS", "Vite", "PM2", "TypeScript", "Tailwind CSS"],
     "tools": ["Termux", "Fullstack Development", "Process Management", "WebSockets"],
     "category": "WEB",
-    "github": "https://github.com/MikeCheek/termux-process-manager"
+    "github": "https://github.com/MikeCheek/termux-process-manager",
+    "summary": "A remote process manager for Android phones running as home servers."
   },
   {
     "id": "gpt2fromscratch",
@@ -66,44 +110,37 @@
     "github": "https://github.com/MikeCheek/gpt-2-from-scratch",
     "technologies": ["Python", "PyTorch"],
     "tools": ["Natural Language Processing", "Large Language Models"],
-    "category": "LLM"
-  },
-  {
-    "id": "segmentationpointcloud",
-    "title": "Segmentation of Heritage Building Point Clouds",
-    "description": "Development of a computer program for segmenting point clouds of old monuments.<br/><br/>    The final program implements 2 segmentation approaches:    <ul>    <li>A segmentation completer where a Machine Learning classifier is trained on a partially segmented part of a point cloud and used to propagate the segmentation</li>    <li>A neural network model that was trained on a dataset is used to segment unlabelled point clouds</li>    </ul>    This project was developed during my internship at A-BIME in Paris and served as the core subject of my Master's thesis.",
-    "technologies": ["Python", "PyTorch", "scikit-learn", "PyQt6"],
-    "tools": ["Computer Vision", "Point Cloud Segmentation", "PointNet++", "DGCNN"],
-    "category": "MLCV",
-    "href": "https://webthesis.biblio.polito.it/37726/",
-    "hrefText": "Thesis Document"
+    "category": "LLM",
+    "summary": "A PyTorch implementation of the GPT-2 transformer with pretrained weights."
   },
   {
     "id": "psicologialetizia",
     "title": "Psychology Website",
     "description": "Website created for Dr. Letizia Puglisi, a licensed psychologist.<br/><br/>    The website provides information about her professional services, areas of expertise, and contact details for potential clients.<br/><br/>    Built with GatsbyJS and Typescript, the site features a clean and user-friendly design to ensure easy navigation and accessibility for visitors.",
-    "href": "https://www.psicologialetizia.it",
     "category": "WEB",
-    "technologies": ["GatsbyJs", "Typescript", "TailwindCSS"],
-    "tools": ["SEO Optimization", "Responsive Design"]
+    "technologies": ["Gatsby", "TypeScript", "Tailwind CSS"],
+    "tools": ["SEO Optimization", "Responsive Design"],
+    "summary": "A practice website for Dr. Letizia Puglisi with services and contact information."
   },
   {
     "id": "segmentationunderwater",
-    "title": "Semantic Segmentation of Underwater Imagery",
-    "description": "This project focuses on developing a multi-class segmentation algorithm for underwater images.<br/><br/>    The U-Net model was used and enhanced by incorporating a dropout mechanism to mitigate overfitting.<br/>    Various images manipulation techniques were applied to calculate database statistics and to improve the data through preprocessing and augmentation.<br/><br/>    Project developed for Machine Learning for CV course at ESILV.",
+    "title": "Underwater Segmentation",
+    "description": "I trained a multi-class U-Net at ESILV and added dropout to reduce overfitting. I computed dataset statistics and used preprocessing and augmentation to prepare the images for training.",
     "github": "https://github.com/MikeCheek/Semantic-Segmentation-of-Underwater-Imagery",
-    "technologies": ["Python", "OpenCV", "PyTorch", "MatplotLib", "NumPy"],
+    "technologies": ["Python", "OpenCV", "PyTorch", "Matplotlib", "NumPy"],
     "tools": ["Computer Vision", "Segmentation models"],
-    "category": "MLCV"
+    "category": "MLCV",
+    "summary": "A U-Net model that assigns a class to each pixel in underwater images."
   },
   {
     "id": "nlprecommendation",
-    "title": "TripAdvisor Recommendation Challenge",
+    "title": "TripAdvisor Recommendations",
     "description": "A machine learning project focused on building a recommendation system for TripAdvisor reviews.     Starting with a BM25 baseline, advanced NLP models like BERT and Sentence Transformers were tested, with Roberta achieving the best results.<br/><br/>      Preprocessing included language filtering, tokenization, and lemmatization to enhance data quality. An ensemble learning approach combined model outputs to improve recommendation accuracy.<br/><br/>      Project developed for Machine Learning for NLP course at ESILV.",
     "github": "https://github.com/MikeCheek/Project1-MachineLearningForNLP",
-    "technologies": ["Python", "NumPy", "Pandas", "nltk", "PyTorch"],
+    "technologies": ["Python", "NumPy", "Pandas", "NLTK", "PyTorch"],
     "tools": ["Natural Language Processing", "Ensemble Learning"],
-    "category": "MLNLP"
+    "category": "MLNLP",
+    "summary": "Comparing BM25, BERT and RoBERTa for recommendations based on travel reviews."
   },
   {
     "id": "minerecognition",
@@ -112,53 +149,59 @@
     "github": "https://github.com/MikeCheek/mine-recognition",
     "technologies": ["Python", "YOLO"],
     "tools": ["Computer Vision", "Object Detection"],
-    "category": "MLCV"
+    "category": "MLCV",
+    "summary": "A YOLO object detector trained on a custom dataset of 3D-printed replicas."
   },
   {
     "id": "mlbusinessassistant",
-    "title": "ML-powered Business Assistant Chatbot",
+    "title": "Business Assistant",
     "description": "ML-powered business assistant implemented as a chatbot in a Streamlit app.<br/><br/>    At its core, the system uses NLP techniques with a fine-tuned DistilBERT classifier trained on a custom dataset to recognize six business-related intents, such as generating LinkedIn notes, researching B2B accounts, and extracting company value propositions.<br/><br/>    spaCy was integrated for preprocessing and keyword extraction, while pre-trained transformer models were used for sentiment analysis and question answering.<br/>    A T5-small model was fine-tuned to generate personalized LinkedIn connection notes. Real-time company research was enabled via APIs and web scraping (LinkedIn, News APIs, Google Search, BeautifulSoup, Selenium).<br/><br/>    For a deeper explanation, see <a href='https://github.com/MikeCheek/ML-Tool-for-business/blob/main/ML_Tool_Explanation.pdf' class='link' target='_blank' rel='noopener noreferrer'>the project documentation</a>.",
     "github": "https://github.com/MikeCheek/ML-Tool-for-business",
     "technologies": ["Python", "Streamlit", "spaCy", "Transformers", "BeautifulSoup", "Selenium"],
     "tools": ["Natural Language Processing", "Web Scraping", "API Integration"],
-    "category": "MLNLP"
+    "category": "MLNLP",
+    "summary": "A chatbot that recognizes six business intents using a fine-tuned DistilBERT model."
   },
   {
     "id": "naturalmentetecnologici",
     "title": "Naturalmente Tecnologici",
-    "description": "Website created on the occasion of the Naturalmente Tecnologici event organized by the Syskrack association in Grassano (Matera)<br/><br/>      During the event there were conferences and workshops on the theme of ethical and sustainable technological development in social and environmental terms.<br/><br/>      In the background is implemented a working <a href='https://en.wikipedia.org/wiki/Flocking' class='link' rel='noopener noreferrer' alt='Flocking simulation'>Flocking simulation</a> (to be activated by clicking on 'Animate Background')",
+    "description": "I built the site for a Syskrack event in Grassano, Italy, on ethical and sustainable technology. Visitors can switch on a flocking simulation to watch groups of particles move together across the background.",
     "href": "https://nt.syskrack.org",
     "github": "https://github.com/MikeCheek/naturalmente-tecnologici",
-    "technologies": ["GatsbyJs", "Typescript", "Sass"],
+    "technologies": ["Gatsby", "TypeScript", "Sass"],
     "tools": ["FTP Deploy Action"],
-    "category": "WEB"
+    "category": "WEB",
+    "summary": "An event website with an interactive flocking simulation."
   },
   {
     "id": "quoridorlandtiger",
-    "title": "Quoridor - LandTiger",
-    "description": "Project developed for the extrapoint of \"Architetture dei sistemi di elaborazione\" course at Politecnico di Torino 2023/2024.<br/><br/>The aim of the project was to acquire full confidence in using the KEIL software debug environment to emulate the behaviour of the LPC1768 and the LANDTIGER board.<br/><br/>To achieve this result we were asked to develop a working reprodution of the Quoridor game.",
+    "title": "Quoridor on LandTiger",
+    "description": "I built a playable version of Quoridor for an embedded systems course at Politecnico di Torino. I used the Keil debugger to emulate the LPC1768 and the LandTiger board.",
     "github": "https://github.com/MikeCheek/ASE-Extrapoint-1-Quoridor",
     "technologies": ["C", "ARM Assembly"],
     "tools": ["Keil"],
-    "category": "LOW"
+    "category": "LOW",
+    "summary": "A board game implemented for the LPC1768 microcontroller."
   },
   {
     "id": "popfunding",
     "title": "Pop! Funding",
-    "description": "A working crowdfunding web application based on Algorand Blockchain where anyone with Algo can create a funding or donate<br/><br/>    This is the Project Work proposed by Algorand to the attendees of MasterZ 2nd Edition.<br/><br/>    Doing this Project Work we had the opportunity to test and improve our knowledge of the Algorand blockchain and to learn how to use it in the development of a crowdfunding platform.<br/><br/>    Visit the site and try to click on bubbles!",
+    "description": "I worked on this crowdfunding app as part of the second MasterZ programme. Users can create a campaign or donate Algo to a project through the web interface.",
     "href": "https://pop-funding.vercel.app",
     "github": "https://github.com/MikeCheek/pop-funding",
-    "technologies": ["NextJs", "Typescript", "TailwindCSS"],
+    "technologies": ["Next.js", "TypeScript", "Tailwind CSS"],
     "tools": ["ESLint", "Prettier"],
-    "category": "WEB"
+    "category": "WEB",
+    "summary": "A crowdfunding platform that uses Algorand for donations."
   },
   {
     "id": "wordgame",
     "title": "Word Game",
-    "description": "WebApp developed for fun and to try something new<br/><br/>                It is a simple guess the hidden word game and you can play in english or in italian<br/><br/>                This webapp is also a PWA, so you can install it and play offline<br/><br/>                When you guess the word, you can also see its definition (only available in English).                It's a great way to play and learn at the same time!",
+    "description": "Players guess the hidden word and can see its definition after a correct guess in English. I built the game as a progressive web app so it can also be installed and played offline.",
     "href": "https://mikecheek.github.io/wordgame",
     "github": "https://github.com/MikeCheek/wordgame",
-    "technologies": ["GatsbyJs", "Typescript", "Sass"],
-    "category": "WEB"
+    "technologies": ["Gatsby", "TypeScript", "Sass"],
+    "category": "WEB",
+    "summary": "An installable word puzzle that works offline in English and Italian."
   }
 ]

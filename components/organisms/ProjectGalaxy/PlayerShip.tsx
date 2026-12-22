@@ -1,171 +1,52 @@
-import {useFrame, useThree} from "@react-three/fiber"
-import React, {useEffect, useRef, useState} from "react"
+import {useFrame} from "@react-three/fiber"
+import {useRef, useState, type RefObject} from "react"
 import {THRUST, DAMPING, TURN_SPEED, ROLL_SPEED} from "./constants"
-import {Vector3} from "three"
+import {Vector3, Group} from "three"
 
-const PlayerShip = ({targetPlanet, onLand, shipRef}: any) => {
-  const {gl} = useThree()
+type Props = {
+  targetPlanet: Vector3 | null
+  landed: boolean
+  shipRef: RefObject<Group | null>
+  keys: RefObject<Set<string>>
+  touch: RefObject<{x: number; y: number; throttle: number}>
+  onLand: () => void
+}
+const PlayerShip = ({targetPlanet, landed, onLand, shipRef, keys, touch}: Props) => {
   const velocity = useRef(new Vector3())
+  const forward = useRef(new Vector3())
   const [isThrusting, setIsThrusting] = useState(false)
-
-  // Track active keys
-  const keys = useRef<Record<string, boolean>>({})
-
-  const touchState = useRef({
-    steering: {x: 0, y: 0},
-    roll: 0,
-    thrust: false,
-    leftId: null as number | null,
-    rightId: null as number | null,
-  })
-
-  useEffect(() => {
-    const down = (e: KeyboardEvent) => (keys.current[e.code] = true)
-    const up = (e: KeyboardEvent) => (keys.current[e.code] = false)
-
-    const handleTouchStart = (e: TouchEvent) => {
-      for (let t of Array.from(e.changedTouches)) {
-        if (t.clientX < window.innerWidth / 2) {
-          // Left side = Steering
-          touchState.current.leftId = t.identifier
-          touchState.current.steering = {x: 0, y: 0}
-        } else {
-          // Right side = Thrust / Roll
-          touchState.current.rightId = t.identifier
-          touchState.current.thrust = true
-        }
-      }
-    }
-
-    const handleTouchMove = (e: TouchEvent) => {
-      for (let t of Array.from(e.changedTouches)) {
-        // Steering
-        if (t.identifier === touchState.current.leftId) {
-          const dx = (t.clientX / window.innerWidth - 0.25) * 2
-          const dy = (t.clientY / window.innerHeight - 0.5) * 2
-
-          touchState.current.steering.x = dx
-          touchState.current.steering.y = dy
-        }
-
-        // Roll
-        if (t.identifier === touchState.current.rightId) {
-          const dx = (t.clientX / window.innerWidth - 0.75) * 2
-          touchState.current.roll = dx
-        }
-      }
-    }
-
-    const handleTouchEnd = (e: TouchEvent) => {
-      for (let t of Array.from(e.changedTouches)) {
-        if (t.identifier === touchState.current.leftId) {
-          touchState.current.leftId = null
-          touchState.current.steering = {x: 0, y: 0}
-        }
-
-        if (t.identifier === touchState.current.rightId) {
-          touchState.current.rightId = null
-          touchState.current.thrust = false
-          touchState.current.roll = 0
-        }
-      }
-    }
-
-    window.addEventListener("keydown", down)
-    window.addEventListener("keyup", up)
-
-    window.addEventListener("touchstart", handleTouchStart, {passive: false})
-    window.addEventListener("touchmove", handleTouchMove, {passive: false})
-    window.addEventListener("touchend", handleTouchEnd)
-
-    return () => {
-      window.removeEventListener("keydown", down)
-      window.removeEventListener("keyup", up)
-
-      window.removeEventListener("touchstart", handleTouchStart)
-      window.removeEventListener("touchmove", handleTouchMove)
-      window.removeEventListener("touchend", handleTouchEnd)
-    }
-  }, [gl])
-
   useFrame((_, delta) => {
-    if (!shipRef.current) return
     const ship = shipRef.current
-
-    // --- SETTINGS ---
-    const pitchSpeed = 1.5 * delta
-    const yawSpeed = 1.5 * delta
-    const rollSpeed = 2.0 * delta
-
-    // --- KEYBOARD INPUT ---
-    const pitchInput = (keys.current["KeyS"] ? 1 : 0) - (keys.current["KeyW"] ? 1 : 0)
-
-    const yawInput = (keys.current["KeyD"] ? 1 : 0) - (keys.current["KeyA"] ? 1 : 0)
-
-    const rollInput = (keys.current["KeyQ"] ? 1 : 0) - (keys.current["KeyE"] ? 1 : 0)
-
-    const thrustInput = keys.current["Space"] || keys.current["ShiftLeft"]
-
-    // --- TOUCH INPUT ---
-    const touch = touchState.current
-
-    const pitch = pitchInput - touch.steering.y
-
-    const yaw = yawInput + touch.steering.x
-
-    const roll = rollInput + touch.roll
-
-    const thrust = thrustInput || touch.thrust
-
-    if (keys.current["KeyW"]) ship.rotateX(-pitchSpeed)
-    if (keys.current["KeyS"]) ship.rotateX(pitchSpeed)
-
-    if (keys.current["KeyD"]) {
-      ship.rotateY(yawSpeed)
-      ship.rotateZ(rollSpeed * 0.1)
-    }
-    if (keys.current["KeyA"]) {
-      ship.rotateY(-yawSpeed)
-      ship.rotateZ(-rollSpeed * 0.1)
-    }
-
-    if (keys.current["KeyQ"]) ship.rotateZ(rollSpeed)
-    if (keys.current["KeyE"]) ship.rotateZ(-rollSpeed)
-
-    // Apply rotation
-    ship.rotateX(pitch * pitchSpeed)
-    ship.rotateY(yaw * yawSpeed)
-    ship.rotateZ(roll * rollSpeed)
-
-    // Auto-bank
-    ship.rotateZ(yaw * rollSpeed * 0.1)
-
-    setIsThrusting(thrust)
-
-    if (thrust) {
-      const forward = new Vector3(0, 0, -1).applyQuaternion(ship.quaternion)
-      velocity.current.add(forward.multiplyScalar(THRUST * delta))
-    }
-
-    // --- PHYSICS & DAMPING ---
-    // Brake with 'X' or just let damping handle it
-    if (keys.current["KeyX"]) {
-      velocity.current.multiplyScalar(0.9)
-    }
-
-    velocity.current.multiplyScalar(DAMPING)
-    ship.position.add(velocity.current)
-
-    // --- PLANET LOGIC ---
+    if (!ship) return
+    const dt = Math.min(0.08, delta)
     if (targetPlanet) {
-      const dist = ship.position.distanceTo(targetPlanet)
-      if (dist < 15) {
-        velocity.current.multiplyScalar(0.95) // Slow down near planets
-        if (dist < 5 && velocity.current.length() < 0.5) {
-          onLand()
-        }
+      velocity.current.set(0, 0, 0)
+      if (isThrusting) setIsThrusting(false)
+      if (landed) return
+      ship.lookAt(targetPlanet)
+      ship.rotateY(Math.PI)
+      const distance = ship.position.distanceTo(targetPlanet)
+      if (distance <= 8.05) {
+        ship.position.copy(targetPlanet).add(forward.current.set(0, 0, 8).applyQuaternion(ship.quaternion))
+        onLand()
+        return
       }
+      ship.position.lerp(targetPlanet, Math.min(1 - Math.exp(-dt * 1.65), 1 - 8 / distance))
+      return
     }
+    const held = (code: string) => Number(keys.current.has(code))
+    ship.rotateX((held("KeyW") - held("KeyS") + touch.current.y) * TURN_SPEED * dt)
+    ship.rotateY((held("KeyA") - held("KeyD") - touch.current.x) * TURN_SPEED * dt)
+    ship.rotateZ((held("KeyQ") - held("KeyE")) * ROLL_SPEED * dt)
+    const thrust = Boolean(held("Space") || held("ShiftLeft") || held("ShiftRight") || touch.current.throttle > 0)
+    if (thrust !== isThrusting) setIsThrusting(thrust)
+    if (thrust)
+      velocity.current.addScaledVector(
+        forward.current.set(0, 0, -1).applyQuaternion(ship.quaternion),
+        THRUST * Math.max(touch.current.throttle, held("Space"), held("ShiftLeft"), held("ShiftRight")) * dt
+      )
+    velocity.current.multiplyScalar(Math.exp(-(held("KeyX") ? 10 : DAMPING) * dt))
+    ship.position.addScaledVector(velocity.current, dt)
   })
 
   return (
@@ -173,7 +54,7 @@ const PlayerShip = ({targetPlanet, onLand, shipRef}: any) => {
       {/* Ship Body */}
       <mesh rotation={[Math.PI / 2, 0, 0]}>
         <capsuleGeometry args={[0.5, 1.5, 4, 16]} />
-        <meshStandardMaterial color="#222" roughness={0.4} metalness={0.8} />
+        <meshStandardMaterial color="#a793c9" roughness={0.55} metalness={0.25} />
       </mesh>
 
       {/* Cockpit */}
@@ -185,11 +66,11 @@ const PlayerShip = ({targetPlanet, onLand, shipRef}: any) => {
       {/* Engines */}
       <mesh position={[0.8, 0, 1]}>
         <boxGeometry args={[0.5, 0.5, 1.5]} />
-        <meshStandardMaterial color="#444" />
+        <meshStandardMaterial color="#8564ab" emissive="#3a184e" />
       </mesh>
       <mesh position={[-0.8, 0, 1]}>
         <boxGeometry args={[0.5, 0.5, 1.5]} />
-        <meshStandardMaterial color="#444" />
+        <meshStandardMaterial color="#8564ab" emissive="#3a184e" />
       </mesh>
 
       {/* Thruster Visuals */}
@@ -197,11 +78,11 @@ const PlayerShip = ({targetPlanet, onLand, shipRef}: any) => {
         <group>
           <mesh position={[0.8, 0, 1.8]} rotation={[Math.PI / 2, 0, 0]}>
             <coneGeometry args={[0.2, 1.5, 8]} />
-            <meshBasicMaterial color="#00ffff" transparent opacity={0.8} />
+            <meshBasicMaterial color="#ffac30" transparent opacity={0.8} />
           </mesh>
           <mesh position={[-0.8, 0, 1.8]} rotation={[Math.PI / 2, 0, 0]}>
             <coneGeometry args={[0.2, 1.5, 8]} />
-            <meshBasicMaterial color="#00ffff" transparent opacity={0.8} />
+            <meshBasicMaterial color="#ffac30" transparent opacity={0.8} />
           </mesh>
         </group>
       )}

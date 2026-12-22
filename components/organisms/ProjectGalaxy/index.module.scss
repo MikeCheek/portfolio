@@ -1,0 +1,297 @@
+.galaxy {
+  padding: 42px 0 64px;
+}
+.heading,
+.toolbar,
+.details,
+.flightControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.heading h1 {
+  font-size: clamp(36px, 5vw, 68px);
+}
+.toolbar {
+  margin: 24px 0 14px;
+}
+.toolbar select,
+.flightControls button {
+  background: var(--surface);
+  color: var(--white);
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  padding: 0 12px;
+  min-height: 44px;
+  max-width: 100%;
+  min-width: 0;
+}
+.toolbar select {
+  flex: 1;
+  max-width: min(100%, 390px);
+}
+.toolbar button {
+  padding: 0 14px;
+  min-height: 44px;
+}
+.space {
+  position: relative;
+  isolation: isolate;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: radial-gradient(ellipse at 68% 32%, #35155699, transparent 58%),
+    radial-gradient(ellipse at 20% 75%, #43261b66, transparent 45%), #080511;
+}
+.loading {
+  min-height: 470px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.map {
+  position: relative;
+  background-image: radial-gradient(#ffeefc77 0.8px, transparent 1px), radial-gradient(#b3a5ff66 0.7px, transparent 1px);
+  background-size: 61px 53px, 39px 77px;
+  background-position: 9px 5px, 0 8px;
+}
+.map svg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.map button {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  transform: translate(-50%, -24px);
+  gap: 10px;
+  font-size: clamp(12px, 1vw, 15px);
+  line-height: 1.22;
+}
+.map i {
+  position: relative;
+  display: block;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 23%, white 0%, currentColor 19%, #1a092c 76%);
+  box-shadow: 0 0 22px -6px currentColor;
+  transition: transform 0.2s;
+}
+.map i img {
+  position: absolute;
+  inset: 20%;
+  width: 60%;
+  height: 60%;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 3px #10071b);
+}
+.map button:nth-child(3n) i:before,
+.map button[aria-pressed="true"] i:before {
+  content: "";
+  position: absolute;
+  inset: 32% -30%;
+  border: 1px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  transform: rotate(-26deg);
+}
+.map button[aria-pressed="true"] i {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+}
+.map button[data-related="true"] i {
+  outline: 1px dashed var(--orange);
+  outline-offset: 5px;
+}
+.map button[data-related="true"] span {
+  color: #ffda99;
+}
+.map button:hover i {
+  transform: scale(1.13);
+}
+.map span {
+  padding: 3px 5px;
+  background: #0c0715db;
+  border-radius: 5px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.map button[aria-pressed="true"] span,
+.map button:hover span,
+.details a:hover,
+.details button:hover {
+  color: var(--accent);
+}
+.details {
+  margin-top: 24px;
+  align-items: flex-start;
+  border-top: 1px solid var(--border);
+  padding-top: 24px;
+}
+.details > div:first-child {
+  max-width: 620px;
+  flex: 1 1 320px;
+}
+.details h2 {
+  font-size: clamp(26px, 3vw, 36px);
+  margin-bottom: 10px;
+}
+.details h3 {
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+.details button {
+  color: var(--violet-light);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  text-align: left;
+}
+.details p,
+.hint {
+  color: var(--muted);
+}
+.hint {
+  font-size: 14px;
+  margin: 12px 0;
+}
+.flight {
+  height: clamp(360px, 56vh, 620px);
+  position: relative;
+  touch-action: none;
+}
+.flight:focus-visible {
+  outline-offset: -4px;
+}
+.flightControls {
+  padding: 12px;
+  justify-content: center;
+  gap: 6px;
+}
+.flightControls button {
+  touch-action: none;
+  user-select: none;
+  font-size: 14px;
+}
+.flightControls button:active,
+.flightControls button:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.status {
+  position: absolute;
+  top: 14px;
+  left: 15px;
+  right: 15px;
+  pointer-events: none;
+  color: var(--accent);
+  font: 14px var(--mono);
+  text-shadow: 0 1px 5px black;
+}
+.touchControls {
+  display: none;
+  position: absolute;
+  bottom: 18px;
+  left: 18px;
+  right: 18px;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.touchPad {
+  width: 106px;
+  height: 106px;
+  position: relative;
+  border: 1px solid #ffca8d99;
+  border-radius: 50%;
+  background: #100a22bb;
+  box-shadow: inset 0 0 18px #804aa022, 0 0 16px #0008;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+}
+.touchKnob {
+  position: absolute;
+  width: 42px;
+  height: 42px;
+  top: 31px;
+  left: 31px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, #f8d7a8, #d67854 70%, #78345d);
+  box-shadow: 0 0 12px #f4a26177;
+  pointer-events: none;
+}
+.touchLabel {
+  position: absolute;
+  top: 111px;
+  left: 0;
+  width: 100%;
+  font: 12px var(--mono);
+  text-align: center;
+  color: var(--white);
+  text-shadow: 0 1px 4px #000;
+  pointer-events: none;
+}
+.space .hint {
+  padding: 0 15px 6px;
+  text-align: center;
+}
+@media (max-width: 600px) {
+  .toolbar {
+    gap: 7px;
+  }
+  .toolbar select {
+    width: 0;
+    padding: 0 6px;
+    font-size: 14px;
+  }
+  .toolbar button {
+    font-size: 14px;
+    padding: 0 10px;
+  }
+  .map i {
+    width: 34px;
+    height: 34px;
+  }
+  .map button {
+    gap: 8px;
+    transform: translate(-50%, -17px);
+  }
+  .flightControls button {
+    padding: 0 9px;
+  }
+  .heading {
+    gap: 4px;
+  }
+}
+@media (pointer: coarse) {
+  .touchControls {
+    display: flex;
+  }
+  .keyboardControl {
+    display: none;
+  }
+  .flight {
+    height: min(72vh, 650px);
+    min-height: 440px;
+  }
+}
+@media (max-width: 600px) {
+  .map span {
+    padding-inline: 1px;
+    letter-spacing: -0.02em;
+  }
+  .galaxy {
+    padding-top: 24px;
+  }
+  .toolbar {
+    margin-top: 10px;
+  }
+}

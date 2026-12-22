@@ -1,5 +1,5 @@
 import React from "react"
-import SEO from "next-head-seo"
+import SEO from "@atoms/Seo"
 import Layout from "@organisms/Layout"
 
 const PrivacyPage = () => {
@@ -7,9 +7,9 @@ const PrivacyPage = () => {
 
   return (
     <>
-      <SEO title="Privacy Policy" description="Privacy policy and data usage information." pathname="/privacy/" />
-      <Layout noBackground>
-        <div style={{maxWidth: "800px", margin: "0 auto", padding: "40px 20px"}}>
+      <SEO title="Privacy Policy" description="Privacy policy and data usage information." pathname="/privacy" />
+      <Layout>
+        <div className="prose">
           <h1>Privacy Policy</h1>
           <p>Last Updated: {lastUpdated}</p>
 
@@ -41,6 +41,14 @@ const PrivacyPage = () => {
             </ul>
           </section>
 
+          <section>
+            <h2>GitHub content</h2>
+            <p>
+              Project pages with a GitHub link automatically request the repository README from GitHub. Expanding it can
+              load images from other sites. Portfolio stats requests language data from GitHub. These requests share
+              your IP address with the servers that deliver the content.
+            </p>
+          </section>
           <section>
             <h2>Third-Party Links</h2>
             <p>

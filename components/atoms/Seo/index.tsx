@@ -1,144 +1,44 @@
-import React from "react"
-import NextHeadSeo from "next-head-seo"
-import config from "../../../properties"
-import {SEOProps /*QueryTypes*/} from "./index.types"
 import Head from "next/head"
+import config from "../../../properties"
+import {SEOProps} from "./index.types"
 
-const Index = ({
-  description = "",
-  // lang = 'en',
-  meta = [],
+export default function SEO({
+  description = config.description,
   title,
-  pathname,
+  pathname = "/",
+  image = "/project-visuals/heritage.webp",
   googleSiteVerification,
   bingSiteVerification,
-}: SEOProps) => {
-  const metaDescription = description || config.description
-  const defaultTitle: string = title + " | Portfolio"
-  const url: string = config.url
-  const image: string = url + "/logo.png"
-  const canonical = pathname ? `${config.siteUrl}${pathname}` : null
-  const name = "Michele Pulvirenti"
-  const staticDate = "2026-01-01T00:00:00+00:00"
-
-  const shcemaOrgPerson = {
-    "@context": "https://www.schema.org",
+}: SEOProps) {
+  const canonical = new URL(pathname, config.siteUrl).href
+  const preview = new URL(image, config.siteUrl).href
+  const person = {
+    "@context": "https://schema.org",
     "@type": "Person",
-    "@id": url,
-    name: name,
-    alternateName: name,
-    nationality: "Italian",
-    gender: "Male",
-    description: "Engineer",
-    // disambiguatingDescription: "",
-    jobTitle: "Developer",
-    email: "pulvirentimichele00@gmail.com",
-    url: url,
-    image: image,
+    name: config.author.name,
+    jobTitle: "AI Engineer",
+    url: config.siteUrl,
     sameAs: ["https://www.linkedin.com/in/michele-pulvirenti/", "https://github.com/MikeCheek"],
   }
-
-  const schemaOrgWebPage = {
-    "@context": "https://www.schema.org",
-    "@type": "WebSite",
-    url: url,
-    inLanguage: "en",
-    mainEntityOfPage: url,
-    description: metaDescription,
-    name: defaultTitle,
-    author: {
-      "@type": "Person",
-      name: name,
-    },
-    copyrightHolder: {
-      "@type": "Person",
-      name: name,
-    },
-    copyrightYear: "2023",
-    creator: {
-      "@type": "Person",
-      name: name,
-    },
-    publisher: {
-      "@type": "Person",
-      name: name,
-    },
-    datePublished: staticDate,
-    dateModified: staticDate,
-    image: {
-      "@type": "ImageObject",
-      url: image,
-    },
-  }
-
   return (
-    <>
-      <NextHeadSeo
-        title={defaultTitle}
-        description={metaDescription}
-        canonical={canonical ?? url}
-        og={{
-          title: defaultTitle,
-          description: metaDescription,
-          url: url,
-          image: image,
-          type: "website",
-          siteName: title,
-        }}
-        twitter={{
-          card: "summary",
-          site: url,
-        }}
-        customMetaTags={[
-          {
-            name: `google-site-verification`,
-            content: googleSiteVerification ?? "",
-          },
-          {
-            name: `msvalidate.01`,
-            content: bingSiteVerification ?? "",
-          },
-          {
-            property: "og:image:width",
-            content: "200px",
-          },
-          {
-            property: "og:image:height",
-            content: "200px",
-          },
-          {
-            property: "twitter:image",
-            content: image,
-          },
-          {
-            property: "twitter:title",
-            content: defaultTitle,
-          },
-          {
-            property: "twitter:description",
-            content: metaDescription,
-          },
-          ...meta,
-        ]}
-      />
-      <Head>
-        <script
-          type="application/ld+json"
-          key="product-jsonld"
-          dangerouslySetInnerHTML={{
-            __html: `
-        {
-          "@context": "http://schema.org",
-          "@graph": [
-          ${JSON.stringify(shcemaOrgPerson)}, 
-          ${JSON.stringify(schemaOrgWebPage)}      
-        ]           
-        }`,
-          }}
-        ></script>
-      </Head>
-    </>
+    <Head>
+      <title>{title}</title>
+      <meta name="description" content={description} />
+      <link rel="canonical" href={canonical} />
+      <meta property="og:url" content={canonical} />
+      <meta property="og:site_name" content={config.author.name} />
+      <meta property="og:title" content={title} />
+      <meta property="og:description" content={description} />
+      <meta property="og:type" content="website" />
+      <meta property="og:image" content={preview} />
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:image" content={preview} />
+      {googleSiteVerification && <meta name="google-site-verification" content={googleSiteVerification} />}
+      {bingSiteVerification && <meta name="msvalidate.01" content={bingSiteVerification} />}
+      {pathname === "/" && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(person)}} />
+      )}
+      {pathname === "/404" && <meta name="robots" content="noindex" />}
+    </Head>
   )
 }
-
-export default Index

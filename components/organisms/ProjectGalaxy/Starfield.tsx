@@ -16,10 +16,10 @@ const Starfield = () => {
     return arr
   }, [])
 
-  useFrame((state) => {
+  useFrame((_, dt) => {
     if (!ref.current) return
-    ref.current.rotation.y += 0.0002
-    ref.current.rotation.x += 0.0001
+    ref.current.rotation.y += 0.012 * dt
+    ref.current.rotation.x += 0.006 * dt
   })
 
   return (

@@ -11,6 +11,9 @@ export interface Project {
   title: string
   image: StaticImageData | StaticImageData[]
   image_mobile: StaticImageData | StaticImageData[]
+  summary: string
+  featured?: boolean
+  captions?: string[]
   description: string
   href?: string
   hrefText?: string

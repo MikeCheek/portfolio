@@ -1,21 +1,4 @@
-const GRAVITY_RADIUS = 120
-const LAND_RADIUS = 10
-const PARK_DISTANCE = 14
-const GRAVITY_STRENGTH = 18
-const AUTO_BRAKE = 0.92
-const THRUST = 0.15 // 👈 slow acceleration
-const DAMPING = 0.98
-const TURN_SPEED = 0.4
-const ROLL_SPEED = 1.0
-
-export {
-  GRAVITY_RADIUS,
-  LAND_RADIUS,
-  PARK_DISTANCE,
-  GRAVITY_STRENGTH,
-  AUTO_BRAKE,
-  THRUST,
-  DAMPING,
-  TURN_SPEED,
-  ROLL_SPEED,
-}
+export const THRUST = 36
+export const DAMPING = 1.3
+export const TURN_SPEED = 1.5
+export const ROLL_SPEED = 2

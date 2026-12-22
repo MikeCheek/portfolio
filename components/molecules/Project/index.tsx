@@ -1,235 +1,229 @@
-import React, {useEffect, useRef, useState} from "react"
+import {useEffect, useRef, useState} from "react"
+import Link from "next/link"
 import Image from "next/image"
+import dynamic from "next/dynamic"
+import Icon from "@atoms/Icon"
+import type {Project} from "@utilities/info.types"
+import {ProjectGrid} from "@organisms/ProjectsImproved"
 import styles from "./index.module.scss"
-import {ProjectProps} from "./index.types"
-import Link from "@assets/link.svg"
-import {useInView} from "react-intersection-observer"
-import Button from "@atoms/Button"
-import Chip from "@atoms/Chip"
-import GlassCard from "@atoms/GlassCard"
-import ReadmeViewer from "@atoms/ReadmeViewer"
-import {useRecommendations} from "@utilities/useRecommendations"
-import MLRecommendations from "@atoms/MLRecommendations"
-import Separator from "@atoms/Separator"
-import Router from "next/router"
 
-const Index = ({project, fullpage = false}: ProjectProps) => {
-  // const {fitElement, unFit} = useContext(CursorContext)
-  const [currentImageIndex, setCurrentImageIndex] = useState(0)
-  const id = project.id
-  const [ref, inView, _entry] = useInView({
-    threshold: 0,
-    fallbackInView: true,
-    rootMargin: "-10% 0px -10% 0px",
-  })
+const Readme = dynamic(() => import("@atoms/ReadmeViewer"), {
+  loading: () => <p role="status">Loading documentation…</p>,
+})
 
-  const videoRef = useRef<HTMLVideoElement>(null)
-  const movingRef = useRef<HTMLElement | null>(null)
-  const projectRef = useRef<HTMLDivElement>(null)
-
-  const images = Array.isArray(project.image) ? project.image : [project.image]
-  const recommendations = useRecommendations(project, 3)
-
-  // const handleMouseHover = (e: React.MouseEvent<HTMLAnchorElement, MouseEvent>) => {
-  //   fitElement(e.currentTarget)
-  // }
-  // const handleMouseLeave = () => {
-  //   unFit()
-  // }
+function RepositoryReadme({repo}: {repo: string}) {
+  const [manualOpen, setManualOpen] = useState<boolean>()
+  const [started, setStarted] = useState(false)
+  const [content, setContent] = useState<string>()
+  const open = manualOpen ?? Boolean(content)
+  const [attempt, setAttempt] = useState(0)
+  const raw = repo.replace(/\/$/, "").replace("github.com", "raw.githubusercontent.com") + "/HEAD/"
 
   useEffect(() => {
-    // Only start timer if there's more than one image
-    if (images.length <= 1) return
-
-    const interval = setInterval(() => {
-      setCurrentImageIndex((prev) => (prev + 1) % images.length)
-    }, 5000) // 5 seconds
-
-    return () => clearInterval(interval)
-  }, [images.length])
+    const timer = window.setTimeout(() => setStarted(true), 700)
+    return () => window.clearTimeout(timer)
+  }, [])
 
   useEffect(() => {
-    const handle = projectRef.current
-    if (!handle || fullpage) return // Disable tilt effect on fullpage for better readability
-    const el = movingRef.current
-    if (!el) return
-
-    let raf = 0
-    const clamp = (v: number) => Math.max(-1, Math.min(1, v))
-
-    const onMove = (e: MouseEvent) => {
-      const rect = el.getBoundingClientRect()
-      const cx = rect.left + rect.width / 2
-      const cy = rect.top + rect.height / 2
-      const dx = clamp((e.clientX - cx) / (rect.width / 2))
-      const dy = clamp((e.clientY - cy) / (rect.height / 2))
-
-      cancelAnimationFrame(raf)
-      raf = requestAnimationFrame(() => {
-        el.style.transform = `rotateX(${-dy * 15}deg) rotateY(${dx * 5}deg) translate3d(${dx * 10}px, ${dy * 10}px, 0)`
-      })
+    if (!started) return
+    const controller = new AbortController()
+    let active = true
+    const timer = window.setTimeout(() => controller.abort(), 8000)
+    async function load() {
+      const options = {signal: controller.signal, credentials: "omit", referrerPolicy: "no-referrer"} as const
+      try {
+        let response = await fetch(raw + "README.md", options)
+        if (response.status === 404) {
+          const slug = new URL(repo).pathname.replace(/\/$/, "")
+          response = await fetch("https://api.github.com/repos" + slug + "/readme", {
+            ...options,
+            headers: {Accept: "application/vnd.github.raw+json"},
+          })
+        }
+        const markdown = response.ok ? await response.text() : ""
+        if (active) setContent(markdown.trim() ? markdown : "")
+      } catch {
+        if (active) setContent("")
+      } finally {
+        window.clearTimeout(timer)
+      }
     }
-
-    const onLeave = () => {
-      cancelAnimationFrame(raf)
-      el.style.transform = "none"
-    }
-
-    handle.addEventListener("mousemove", onMove)
-    handle.addEventListener("mouseleave", onLeave)
-
+    void load()
     return () => {
-      handle.removeEventListener("mousemove", onMove)
-      handle.removeEventListener("mouseleave", onLeave)
-      cancelAnimationFrame(raf)
+      active = false
+      controller.abort()
+      window.clearTimeout(timer)
     }
-  }, [id, fullpage])
-
-  useEffect(() => {
-    if (videoRef.current) {
-      if (inView) videoRef.current.play()
-      else videoRef.current.pause()
-    }
-  }, [inView])
-
-  const Chips = (
-    <div className={styles.chipsWrap}>
-      {project.technologies && (
-        <div className={styles.chips}>
-          {(project.technologies as string[]).map((tech, i) => (
-            <Chip key={i} text={tech} />
-          ))}
-        </div>
-      )}
-      {project.tools && (
-        <div className={styles.chips}>
-          {(project.tools as string[]).map((tool, i) => (
-            <Chip key={i} orange text={tool} />
-          ))}
-        </div>
-      )}
-    </div>
-  )
-
-  const containerClass = `
-    ${styles.project} 
-    ${fullpage ? styles.fullpage : ""}
-  `
-
-  const Media = (
-    <span ref={movingRef} className={styles.imageDesktopWrap}>
-      <a
-        title={project.title}
-        className={styles.imageWrap}
-        href={project.href}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        {project.video ? (
-          <video
-            className={styles.video}
-            muted
-            ref={videoRef}
-            controls={false}
-            loop
-            onMouseEnter={(e) => !fullpage && e.currentTarget.pause()}
-            onMouseLeave={(e) => !fullpage && e.currentTarget.play()}
-          >
-            <source src={project.video} />
-          </video>
-        ) : (
-          <div className={styles.imageContainer}>
-            {images.map((src, index) => (
-              <Image
-                key={index}
-                src={src}
-                alt={project.title}
-                className={`${styles.image} ${index === currentImageIndex ? styles.active : styles.inactive}`}
-                height={fullpage ? 600 : 380}
-                width={800} // Added width for Next.js Image optimization
-                quality={90}
-              />
-            ))}
-          </div>
-        )}
-        <div className={styles.tagWrap}>
-          {Array.isArray(project.category) ? (
-            project.category.map((cat, idx) => (
-              <span key={idx} className={styles.tag}>
-                {cat}
-              </span>
-            ))
-          ) : (
-            <span className={styles.tag}>{project.category}</span>
-          )}
-        </div>
-      </a>
-      <div className={styles.stand} />
-    </span>
-  )
-
-  const Links = (
-    <div className={styles.links}>
-      {project.href && (
-        <Button title={project.hrefText ?? "Visit website"} href={project.href}>
-          {project.hrefText ?? "Visit Website"}
-        </Button>
-      )}
-      {project.github && (
-        <Button title="Visit repository" href={project.github}>
-          Visit Repo
-        </Button>
-      )}
-    </div>
-  )
-
-  if (!fullpage) {
-    return (
-      <div ref={projectRef} className={containerClass} id={id}>
-        <div className={styles.head}>
-          <div className={styles.titleSection}>
-            <a href={"#" + id} title={"Link to " + id} className={styles.link}>
-              <Link />
-            </a>
-            <h3>{project.title}</h3>
-          </div>
-        </div>
-        <div ref={ref} className={styles.desktopWrap}>
-          {Media}
-        </div>
-        {Chips}
-        <Button title="See project details" href={"/project/" + id} internal>
-          See details -&gt;
-        </Button>
-      </div>
-    )
-  }
+  }, [started, raw, repo, attempt])
 
   return (
-    <div ref={projectRef} className={containerClass} id={id}>
-      <div className={styles.goBack} onClick={() => Router.back()}>
-        <p>&lt;</p>
-      </div>
-      <div className={styles.head}>
-        <div className={styles.titleSection}>
-          <h1 className="coloredGradient" style={{cursor: "default !important"}}>
-            {project.title}
-          </h1>
-        </div>
-        <div ref={ref} className={styles.desktopWrap}>
-          {Media}
-          <GlassCard className={styles.descriptionFull} dangerouslySetInnerHTML={{__html: project.description}} />
-        </div>
-
-        {Chips}
-        {Links}
-
-        {project.readme ? <ReadmeViewer content={project.readme} repoUrl={project.github ?? ""} /> : <></>}
-        <Separator />
-        {fullpage && <MLRecommendations recommendations={recommendations} />}
-      </div>
-    </div>
+    <details className={styles.readme} open={open}>
+      <summary
+        onClick={(event) => {
+          event.preventDefault()
+          setManualOpen(!open)
+          setStarted(true)
+        }}
+      >
+        Repository README
+        {content && <small>{Math.ceil(content.trim().split(/\s+/).length / 220)} min read</small>}
+      </summary>
+      {open &&
+        (content === undefined ? (
+          <p role="status">Loading documentation…</p>
+        ) : content ? (
+          <Readme repoUrl={repo} raw={raw} content={content} />
+        ) : (
+          <p role="status">
+            Preview unavailable.{" "}
+            <button
+              className="link"
+              onClick={() => {
+                setContent(undefined)
+                setAttempt((n) => n + 1)
+              }}
+            >
+              Retry
+            </button>{" "}
+            or{" "}
+            <a className="link" href={repo + "#readme"}>
+              open on GitHub
+            </a>
+            .
+          </p>
+        ))}
+    </details>
   )
 }
 
-export default Index
+function Gallery({project}: {project: Project}) {
+  const images = [project.image].flat()
+  const [index, setIndex] = useState(0)
+  const dialog = useRef<HTMLDialogElement>(null)
+  const src = images[index]
+  const alt = project.captions?.[index] ?? project.title + " preview"
+  function move(delta: number) {
+    setIndex((i) => (i + delta + images.length) % images.length)
+  }
+  const controls = images.length > 1 && (
+    <div className={styles.controls}>
+      <button aria-label="Previous image" onClick={() => move(-1)}>
+        <Icon name="left" />
+      </button>
+      <span aria-live="polite">
+        {index + 1} / {images.length}
+      </span>
+      <button aria-label="Next image" onClick={() => move(1)}>
+        <Icon name="right" />
+      </button>
+    </div>
+  )
+  if (project.video)
+    return (
+      <video
+        className={styles.video}
+        controls
+        playsInline
+        muted
+        preload="none"
+        poster={src.src}
+        src={project.video}
+        aria-label={project.title + " demo"}
+      />
+    )
+  return (
+    <figure>
+      <button className={styles.media} aria-label={"Enlarge " + alt} onClick={() => dialog.current?.showModal()}>
+        <Image priority src={src} alt={alt} sizes="(max-width: 860px) 90vw, 660px" fill />
+        <span>
+          <Icon name="expand" />
+        </span>
+      </button>
+      {project.captions?.[index] && <figcaption className={styles.caption}>{alt}</figcaption>}
+      {controls}
+      <dialog
+        ref={dialog}
+        className={styles.dialog}
+        aria-label={project.title + " gallery"}
+        onClick={(e) => {
+          if (e.target === dialog.current) dialog.current?.close()
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowLeft") move(-1)
+          if (e.key === "ArrowRight") move(1)
+        }}
+      >
+        <button className={styles.close} aria-label="Close preview" onClick={() => dialog.current?.close()}>
+          <Icon name="close" />
+        </button>
+        <Image alt={alt} src={src} sizes="95vw" />
+        {controls}
+      </dialog>
+    </figure>
+  )
+}
+
+export default function ProjectDetails({
+  project,
+  related = [],
+  fullpage = false,
+}: {
+  project: Project
+  related?: Project[]
+  fullpage?: boolean
+}) {
+  if (!fullpage) return <ProjectGrid projects={[project]} />
+  return (
+    <article className={"shell " + styles.page}>
+      <Link href="/projects" className="textLink">
+        <Icon name="left" />
+        All projects
+      </Link>
+      <header className={styles.title}>
+        <h1>{project.title}</h1>
+        <p>{project.summary}</p>
+      </header>
+      <div className={styles.body}>
+        <Gallery project={project} />
+        <div className={styles.overview}>
+          <div dangerouslySetInnerHTML={{__html: project.description}} />
+          <div className={styles.links}>
+            {project.github && (
+              <a href={project.github} className="primary" target="_blank" rel="noopener noreferrer">
+                View on GitHub <Icon name="upRight" />
+              </a>
+            )}
+            {project.href && (
+              <a className="textLink" href={project.href} target="_blank" rel="noopener noreferrer">
+                {project.hrefText ?? "Visit website"} <Icon name="upRight" />
+              </a>
+            )}
+            {project.id === "segmentationpointcloud" && (
+              <a className="textLink" href="/Semantic_Segmentation_of_Heritage_Point_Cloud.pdf">
+                Read paper (PDF) <Icon name="upRight" />
+              </a>
+            )}
+            {project.id === "local-ai-lab" && (
+              <Link className="textLink" href="/project/rag-webapp">
+                Explore Reading Room <Icon name="right" />
+              </Link>
+            )}
+          </div>
+        </div>
+      </div>
+      <div className={styles.tags}>
+        {Array.from(new Set([...(project.technologies ?? []), ...(project.tools ?? [])])).map((t) => (
+          <span key={t}>{t}</span>
+        ))}
+      </div>
+      {project.github && <RepositoryReadme key={project.github} repo={project.github} />}
+      {related.length > 0 && (
+        <section className={styles.related}>
+          <h2>Related projects</h2>
+          <p>Matched by comparing project descriptions with MiniLM.</p>
+          <ProjectGrid projects={related} />
+        </section>
+      )}
+    </article>
+  )
+}
